@@ -43,7 +43,7 @@ public interface IGeminiClient
         AnalysisResponse analysis,
         IReadOnlyList<string> selectedCompetitorQuestions,
         IReadOnlyList<string> selectedAdditionalQuestions,
-        string userInput,
+        GenerateOutlineRequest request,
         CancellationToken ct);
 }
 public interface IWebPageParser

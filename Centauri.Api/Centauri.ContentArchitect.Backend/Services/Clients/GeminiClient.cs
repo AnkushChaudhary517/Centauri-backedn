@@ -110,7 +110,7 @@ public sealed class GeminiClient : IGeminiClient
         AnalysisResponse analysis,
         IReadOnlyList<string> selectedCompetitorQuestions,
         IReadOnlyList<string> selectedAdditionalQuestions,
-        string userInput,
+        GenerateOutlineRequest request,
         CancellationToken ct)
     {
         var keyword = analysis.PrimaryKeyword;
@@ -121,19 +121,23 @@ public sealed class GeminiClient : IGeminiClient
             .Take(10)
             .Select(x => $"- {x.Title} ({x.Url})");
 
-        var expertPerspective = string.IsNullOrWhiteSpace(userInput)
+        var expertPerspective = string.IsNullOrWhiteSpace(request.UserInput)
             ? ""
-            : $"\nUser's expert viewpoint to incorporate: {userInput}\n";
+            : $"\nConfirmed business context or expert direction: {request.UserInput}\n";
 
         var paaQuestions = analysis.Foundational.PaaQuestions?
             .Select(x => x.Question)
             .Take(20)
             .ToList() ?? new List<string>();
         var relatedSearches = analysis.Foundational.RelatedSearches ?? new List<string>();
+        var terminology = string.Join(", ", request.BrandVoice?.Terminology ?? new List<string>());
 
         return GenerateJsonAsync<GeneratedOutline>(
             "Create a complete SEO content outline. Return JSON only matching this schema: " +
-            "{title:string,metaDescription:string,sections:[{heading:string,purpose:string,questionsToAnswer:string[],keyPoints:string[]}]}\n" +
+            "{title:string,metaTitle:string,metaDescription:string,suggestedUrl:string,suggestedWordCount:number,brief:{businessName:string,businessType:string,targetReader:string,primaryPurpose:string,voice:{tone:string,pointOfView:string,terminology:string[],technicalDetail:string}},keywordPlan:{primaryKeyword:string,researchSource:string,researchDateUtc:string,targetCountryOrRegion:string,language:string,searchVolumeNote:string,organicDifficultyNote:string,advertisingCompetitionNote:string,supportingKeywords:[{keyword:string,intendedSection:string,readerNeed:string}]},sections:[{heading:string,purpose:string,questionsToAnswer:string[],keyPoints:string[],readerTakeaway:string,evidenceOrExamples:string[],visualOrTable:string,internalLinkSuggestion:string,wordBudget:number}],faqs:[{question:string,answerGuidance:string}],closingAction:string}\n" +
+            "Rules: one task-led article purpose; give the 3-5 core questions the largest realistic budgets; avoid overlap. Every section needs specific instructions, conditions, takeaway, and evidence/example needs. Flag unverified prices, specifications, standards, certifications, performance claims, and timelines as Verify with an original source. Never invent business facts, capabilities, customer stories, guarantees, certifications, or internal pages; say Not provided or Confirm published page. Use labelled hypothetical examples only. FAQs only address remaining doubts. Never present volume as traffic or advertising competition as organic difficulty.\n" +
+            $"Business: name={request.BusinessName}; type={request.BusinessType}; reader={request.TargetReader}; purpose={request.ArticlePurpose}; tone={request.BrandVoice?.Tone}; pointOfView={request.BrandVoice?.PointOfView}; terminology={terminology}; technicalDetail={request.BrandVoice?.TechnicalDetail}\n" +
+            $"Verified research: source=DataForSEO; dateUTC={DateTime.UtcNow:O}; country={analysis.TargetRegion}; language={analysis.Language}; searchVolume={analysis.Foundational.Keyword.PrimarySearchVolume}; organicDifficulty={analysis.Metrics.KeywordDifficulty.Score} ({analysis.Metrics.KeywordDifficulty.Label}, modelled SERP score); advertisingCompetition={analysis.Foundational.Keyword.PrimaryCompetitionLevel} (index {analysis.Foundational.Keyword.PrimaryCompetitionIndex}).\n" +
             $"Primary keyword: {keyword}\n" +
             $"Website: {analysis.Targeturl}\n" +
             "Secondary keywords:\n" + string.Join("\n", clusters) + "\n" +

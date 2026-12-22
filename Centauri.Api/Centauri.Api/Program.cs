@@ -77,7 +77,7 @@ builder.Services.AddScoped<QuestionCoverageCalculator>();
 builder.Services.AddScoped<ContentGapCalculator>();
 builder.Services.AddScoped<EeatInformationGainCalculator>();
 
-var useGoogleAds = builder.Configuration.GetValue<bool>("UseGoogleAdsClient", true);
+var useGoogleAds = builder.Configuration.GetValue<bool>("UseGoogleAdsClient", false);
 if (useGoogleAds)
 {
     builder.Services.AddScoped<IKeywordDataClient, GoogleAdsClient>();

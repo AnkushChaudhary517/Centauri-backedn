@@ -3,6 +3,7 @@ using Centauri.ContentArchitect.Backend.Services;
 using Centauri.ContentArchitect.Backend.Services.Calculators;
 using Centauri.ContentArchitect.Backend.Services.Clients;
 using Centauri.ContentArchitect.Backend.Services.Parsers;
+using CentauriSeo.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,7 +45,8 @@ builder.Services.AddScoped<ISearchConsoleClient, GoogleSearchConsoleClient>();
 builder.Services.AddScoped<IPublicIndexabilityClient, PublicIndexabilityClient>();
 builder.Services.AddScoped<IGeminiClient, GeminiClient>();
 builder.Services.AddScoped<IWebPageParser, HtmlWebPageParser>();
-builder.Services.AddScoped<ISitemapService, SitemapService>();
+builder.Services.AddScoped<Centauri.ContentArchitect.Backend.Services.ISitemapService, Centauri.ContentArchitect.Backend.Services.Parsers.SitemapService>();
+builder.Services.AddSingleton<IAnalysisProgressReporter, MemoryAnalysisProgressReporter>();
 
 var app = builder.Build();
 

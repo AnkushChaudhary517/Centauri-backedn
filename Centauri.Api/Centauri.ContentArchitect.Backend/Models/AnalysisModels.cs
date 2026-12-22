@@ -235,6 +235,11 @@ public sealed class GenerateOutlineRequest
     public string CountryOrRegion { get; set; } = "";
     public string Language { get; set; } = "";
     public string WebsiteUrl { get; set; } = "";
+    public string BusinessName { get; set; } = "";
+    public string BusinessType { get; set; } = "";
+    public string TargetReader { get; set; } = "";
+    public string ArticlePurpose { get; set; } = "";
+    public BrandVoice BrandVoice { get; set; } = new();
     public string UserInput { get; set; } = "";
     public List<string> SelectedCompetitorQuestions { get; set; } = new();
     public List<string> SelectedAdditionalQuestions { get; set; } = new();
@@ -243,8 +248,15 @@ public sealed class GenerateOutlineRequest
 public sealed class GeneratedOutline
 {
     public string Title { get; set; } = "";
+    public string MetaTitle { get; set; } = "";
     public string MetaDescription { get; set; } = "";
+    public string SuggestedUrl { get; set; } = "";
+    public ArticleBrief Brief { get; set; } = new();
+    public KeywordPlan KeywordPlan { get; set; } = new();
+    public int SuggestedWordCount { get; set; }
     public List<OutlineSection> Sections { get; set; } = new();
+    public List<OutlineFaq> Faqs { get; set; } = new();
+    public string ClosingAction { get; set; } = "";
 }
 
 public sealed class OutlineSection
@@ -253,6 +265,54 @@ public sealed class OutlineSection
     public string Purpose { get; set; } = "";
     public List<string> QuestionsToAnswer { get; set; } = new();
     public List<string> KeyPoints { get; set; } = new();
+    public string ReaderTakeaway { get; set; } = "";
+    public List<string> EvidenceOrExamples { get; set; } = new();
+    public string VisualOrTable { get; set; } = "";
+    public string InternalLinkSuggestion { get; set; } = "";
+    public int WordBudget { get; set; }
+}
+
+public sealed class BrandVoice
+{
+    public string Tone { get; set; } = "";
+    public string PointOfView { get; set; } = "";
+    public List<string> Terminology { get; set; } = new();
+    public string TechnicalDetail { get; set; } = "";
+}
+
+public sealed class ArticleBrief
+{
+    public string BusinessName { get; set; } = "";
+    public string BusinessType { get; set; } = "";
+    public string TargetReader { get; set; } = "";
+    public string PrimaryPurpose { get; set; } = "";
+    public BrandVoice Voice { get; set; } = new();
+}
+
+public sealed class KeywordPlan
+{
+    public string PrimaryKeyword { get; set; } = "";
+    public string ResearchSource { get; set; } = "";
+    public string ResearchDateUtc { get; set; } = "";
+    public string TargetCountryOrRegion { get; set; } = "";
+    public string Language { get; set; } = "";
+    public string SearchVolumeNote { get; set; } = "";
+    public string OrganicDifficultyNote { get; set; } = "";
+    public string AdvertisingCompetitionNote { get; set; } = "";
+    public List<KeywordSectionMapping> SupportingKeywords { get; set; } = new();
+}
+
+public sealed class KeywordSectionMapping
+{
+    public string Keyword { get; set; } = "";
+    public string IntendedSection { get; set; } = "";
+    public string ReaderNeed { get; set; } = "";
+}
+
+public sealed class OutlineFaq
+{
+    public string Question { get; set; } = "";
+    public string AnswerGuidance { get; set; } = "";
 }
 public sealed class EeatResult
 {

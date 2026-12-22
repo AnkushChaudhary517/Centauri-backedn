@@ -239,7 +239,7 @@ public sealed class AnalysisController : ControllerBase
                 analysis,
                 selectedCompetitorQuestions,
                 selectedAdditionalQuestions,
-                request.UserInput,
+                request,
                 cancellationToken);
             return Ok(outline);
         }

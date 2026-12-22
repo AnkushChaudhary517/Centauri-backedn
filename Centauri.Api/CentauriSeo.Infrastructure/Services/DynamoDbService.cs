@@ -50,19 +50,21 @@ namespace CentauriSeo.Infrastructure.Services
 
         public async Task<CentauriUser?> GetUserByEmail(string email)
         {
-
-            var queryConfig = new DynamoDBOperationConfig
+            try
             {
-                IndexName = "Email-Index"
-            };
+                var scanConditions = new List<ScanCondition>
+                {
+                    new ScanCondition("Email", ScanOperator.Equal, email?.ToLower())
+                };
 
-            var results = await _context.QueryAsync<CentauriUser>(
-                email?.ToLower(),                   // GSI partition key value
-                queryConfig
-            ).GetRemainingAsync();
-
-            var user = results.FirstOrDefault();
-            return user;
+                var results = await _context.ScanAsync<CentauriUser>(scanConditions).GetRemainingAsync();
+                return results.FirstOrDefault();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving user by email: {Email}", email);
+                return null;
+            }
         }
 
         public async Task<List<CentauriUser>> GetAllUsersAsync()
